@@ -228,14 +228,16 @@ const ALL_INTS=['архитектура','музеи','гастрономия','
 const ALIASES={казань:'Казань',питер:'Санкт-Петербург',спб:'Санкт-Петербург',санкт:'Санкт-Петербург',сочи:'Сочи',екб:'Екатеринбург',екатеринбург:'Екатеринбург',москва:'Москва',мск:'Москва'};
 const INT_WORDS={музе:'музеи',истори:'музеи',галере:'музеи',кофе:'гастрономия',еда:'гастрономия',кафе:'гастрономия',гаст:'гастрономия',парк:'природа',природ:'природа',спорт:'активный отдых',актив:'активный отдых',пешк:'активный отдых',прогул:'активный отдых',шопинг:'шопинг',магаз:'шопинг',сувенир:'шопинг',архитектур:'архитектура'};
 const NUM_WORDS={один:1,одну:1,один:1,два:2,три:3,четыре:4,пять:5,сутки:1};
-function parseMsg(text){
+let LASTREQ={};
+  function parseMsg(text){
   const t=(text||'').toLowerCase().replace(/ё/g,'е');
   const r={city:null,days:null,budget:null,tempo:null,interests:[],missing:[]};
   for(const k in ALIASES){if(t.includes(k)){r.city=ALIASES[k];break;}}
   let m=t.match(/(\d+)\s*(дн|сут)/); if(m) r.days=Math.min(7,+m[1]);
   if(r.days===null){for(const w in NUM_WORDS){if(new RegExp(w+'\\s*(день|дня|дней|суток|сутки)').test(t)){r.days=NUM_WORDS[w];break;}}}
   if(r.days===null&&/выходн/.test(t)) r.days=2;
-  m=t.match(/(?:до|бюджет|около)\s*([0-9][0-9\s]{1,9})(\s*(?:тыс|тысяч|руб|р))?/);
+    if(r.days===null&&!r.budget&&t.length<15){m=t.match(/\d{1,2}/);if(m)r.days=Math.min(7,+m[1]);}
+    m=t.match(/(?:до|бюджет|около)\s*([0-9][0-9\s]{1,9})(\s*(?:тыс|тысяч|руб|р))?/);
   if(m){let v=parseInt(m[1].replace(/\s/g,'')); const u=(m[2]||'').trim(); if(u.indexOf('тыс')===0) v*=1000; r.budget=v;}
   if(/активн/.test(t)) r.tempo='активный'; else if(/спокойн|медленн/.test(t)) r.tempo='спокойный';
   for(const k in INT_WORDS){if(t.includes(k)&&!r.interests.includes(INT_WORDS[k])) r.interests.push(INT_WORDS[k]);}
@@ -474,6 +476,17 @@ async function sendChat(){
   const inp=document.getElementById('chat-in');const text=inp.value.trim();if(!text)return;inp.value='';
   addMsg(text,'user');
   let r=parseMsg(text);
+  // досыпаем недостающее из предыдущей реплики — бот помнит контекст
+  if(!r.city&&LASTREQ.city){r.city=LASTREQ.city;}
+  if(r.days===null&&LASTREQ.days!=null){r.days=LASTREQ.days;}
+  r.missing=[];
+  if(!r.city) r.missing.push('город');
+  if(r.days===null) r.missing.push('длительность');
+  if(r.city)LASTREQ.city=r.city;
+  if(r.days!==null)LASTREQ.days=r.days;
+  if(r.interests.length)LASTREQ.interests=r.interests;
+  if(r.budget)LASTREQ.budget=r.budget;
+  if(r.tempo)LASTREQ.tempo=r.tempo;
   if(r.missing.length){addMsg(clarifyReply(r),'bot');return;}
   // серверный режим: сначала пробуем настоящий ИИ
   try{
