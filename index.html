@@ -65,9 +65,9 @@ select,input,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 <header>
   <div class="brand">ПутеВед</div>
   <nav>
-    <button data-scr="home" class="on">Главная</button>
-    <button data-scr="route">Мой маршрут</button>
-    <button data-scr="prep">Подготовка</button>
+    <button data-scr="scr-home" class="on">Главная</button>
+    <button data-scr="scr-route">Мой маршрут</button>
+    <button data-scr="scr-prep">Подготовка</button>
   </nav>
 </header>
 <main>
@@ -411,13 +411,13 @@ function fromForm(){
   generate({city,days,budget,tempo,interests});
 }
 function generate(params){
-  show('route');
+  show('scr-route');
   const prog=document.getElementById('prog'),body=document.getElementById('route-body');
   body.hidden=true;prog.style.display='block';let i=0;
   prog.textContent=PROG_STEPS[0];
   const iv=setInterval(()=>{i++;if(i<PROG_STEPS.length){prog.textContent=PROG_STEPS[i];}else{clearInterval(iv);prog.style.display='none';buildRoute(params);renderRoute();renderPrep();}},900);
 }
-function newTrip(){TRIP=null;show('home');}
+function newTrip(){TRIP=null;show('scr-home');}
 
 /* ---------------- Чек-лист и подготовка ---------------- */
 function renderPrep(){
@@ -498,7 +498,7 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('#f-tempo .chip, #f-int .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
 document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 addMsg('Привет! Я помощник ПутеВеда. Опишите поездку в свободной форме: «хочу на 3 дня в Казань, люблю музеи и кофейни» — и я соберу план.','bot');
-if(!restoreRoute()) show('home');
+if(!restoreRoute()) show('scr-home');
 </script>
 </body>
 </html>
