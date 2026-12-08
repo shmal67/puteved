@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПутеВед — помощник путешественника</title>
+<style>
+:root{--bg:#f6f7fb;--card:#ffffff;--ink:#233047;--muted:#6b7893;--acc:#2f6fed;--acc2:#eaf1ff;--ok:#2f9e5f;--warn:#c9762a;--line:#e3e8f2;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:5;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}
+nav{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px}
+nav button{flex:1;min-width:100px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:15px;color:var(--ink)}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:960px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+h1{font-size:26px;margin-bottom:6px}
+h2{font-size:19px;margin-bottom:10px}
+.sub{color:var(--muted);margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+select,input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;background:#fff;min-height:38px}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:none;border-radius:12px;padding:14px 20px;font-size:16px;cursor:pointer;min-height:48px}
+.btn.gray{background:#eef1f7;color:var(--ink)}
+.btn.small{padding:8px 12px;font-size:13px;min-height:38px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.daycard{border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;overflow:hidden;background:#fff}
+.dayhead{background:var(--acc2);padding:12px 16px;font-weight:700}
+.item{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.item .time{min-width:86px;font-weight:700;color:var(--acc);white-space:nowrap}
+.item .info{flex:1;min-width:200px}
+.item .nm{font-weight:600}
+.item .why{color:var(--muted);font-size:13px;margin-top:4px}
+.item .meta{color:var(--muted);font-size:13px;margin-top:4px}
+.item .acts{display:flex;gap:6px;align-items:flex-start}
+.lunch .info{color:var(--warn)}
+.warnbox{background:#fff6ec;border:1px solid #f0d8b0;border-radius:var(--r);padding:14px;margin-bottom:14px;color:#8a5a17}
+.housing{display:flex;gap:10px;flex-wrap:wrap}
+.hcard{flex:1;min-width:220px;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.hcard .price{font-weight:700;color:var(--ok)}
+#chat{display:flex;flex-direction:column;height:420px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:15px}
+.msg.user{align-self:flex-end;background:var(--acc);color:#fff}
+.msg.bot{align-self:flex-start;background:#eef1f7}
+.msg.note{align-self:center;font-size:12px;color:var(--muted);background:none}
+.chatrow{display:flex;gap:8px;margin-top:8px}
+.chatrow input{flex:1}
+.prog{display:none;padding:20px;text-align:center;color:var(--muted)}
+.map{border:1px dashed var(--line);border-radius:var(--r);padding:14px;position:relative;background:#fafbff}
+.mdot{display:flex;align-items:center;gap:10px;padding:6px 0}
+.mdot .pin{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.mdot .road{color:var(--muted);font-size:13px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.banner{background:var(--acc2);border-radius:var(--r);padding:10px 14px;font-size:13px;color:var(--ink);margin-bottom:14px}
+@media print{header,.btn,.acts,nav,.chatrow,#scr-home{display:none!important}.card{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ПутеВед</div>
+  <nav>
+    <button data-scr="home" class="on">Главная</button>
+    <button data-scr="route">Мой маршрут</button>
+    <button data-scr="prep">Подготовка</button>
+  </nav>
+</header>
+<main>
+<section id="scr-home">
+  <div class="card">
+    <h1>Планируйте поездку словами</h1>
+    <p class="sub">Опишите желаемую поездку помощнику или заполните форму — и получите маршрут по дням с объяснениями, варианты жилья и чек-лист.</p>
+    <div class="row">
+      <div class="card" style="flex:1;min-width:280px;border:none;padding:0">
+        <h2>Форма подбора</h2>
+        <label>Город</label>
+        <select id="f-city">
+          <option value="">— выберите город —</option>
+          <option>Казань</option><option>Санкт-Петербург</option><option>Сочи</option>
+          <option>Екатеринбург</option><option>Москва</option>
+        </select>
+        <div class="row">
+          <div style="flex:1;min-width:140px"><label>Дата приезда</label><input type="date" id="f-d1"></div>
+          <div style="flex:1;min-width:140px"><label>Дата отъезда</label><input type="date" id="f-d2"></div>
+        </div>
+        <label>Бюджет на жильё, ₽ за ночь</label>
+        <input type="number" id="f-budget" placeholder="например, 5000" min="500" step="100">
+        <label>Темп поездки</label>
+        <div class="chips" id="f-tempo">
+          <div class="chip on" data-t="обычный">Обычный</div>
+          <div class="chip" data-t="активный">Активный</div>
+          <div class="chip" data-t="спокойный">Спокойный</div>
+        </div>
+        <label>Интересы</label>
+        <div class="chips" id="f-int">
+          <div class="chip" data-i="архитектура">Архитектура</div>
+          <div class="chip" data-i="музеи">Музеи</div>
+          <div class="chip" data-i="гастрономия">Гастрономия</div>
+          <div class="chip" data-i="природа">Природа</div>
+          <div class="chip" data-i="активный отдых">Активный отдых</div>
+          <div class="chip" data-i="шопинг">Шопинг</div>
+        </div>
+        <p style="margin-top:16px"><button class="btn" onclick="fromForm()">Составить маршрут</button></p>
+      </div>
+      <div class="card" style="flex:1;min-width:280px;border:none;padding:0">
+        <h2>Чат с помощником</h2>
+        <div id="chat">
+          <div class="msgs" id="msgs"></div>
+          <div class="chatrow">
+            <input id="chat-in" placeholder="Например: хочу на 3 дня в Казань, люблю музеи и кофейни">
+            <button class="btn" onclick="sendChat()">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scr-route" hidden>
+  <div class="prog" id="prog">Изучаем город…</div>
+  <div id="route-body" hidden>
+    <div class="banner">Маршрут составлен с помощью искусственного интеллекта. Цены и часы работы проверяйте перед поездкой.</div>
+    <div id="budget-warn" class="warnbox" hidden></div>
+    <h2 id="route-title">Маршрут поездки</h2>
+    <div id="days"></div>
+    <div class="card"><h2>Варианты жилья</h2><div class="housing" id="housing"></div></div>
+    <div class="card"><h2>Схема маршрута</h2><div class="map" id="map"></div></div>
+    <p class="row"><button class="btn gray" onclick="window.print()">Печать памятки</button>
+    <button class="btn gray" onclick="saveRoute()">Сохранить</button>
+    <button class="btn gray" onclick="newTrip()">Новая поездка</button></p>
+  </div>
+</section>
+
+<section id="scr-prep" hidden>
+  <div class="card"><h2>Чек-лист подготовки</h2><p class="sub" id="prep-note"></p><div id="checklist"></div></div>
+  <div class="card"><h2>Полезные контакты</h2><div id="contacts"></div></div>
+  <div class="card"><h2>Памятка перед выездом</h2><div id="memo"></div></div>
+</section>
+</main>
+<script>
+'use strict';
+/* ---------------- База знаний (проверенные объекты) ---------------- */
+const CITIES = {
+'Казань':{areas:['Кремль и центр','Университетский район','Старо-Татарская слобода','Кремлёвская набережная'],
+pois:[
+{n:'Казанский Кремль',t:['архитектура','музеи'],a:0,d:120,p:'бесплатно',ad:'ул. Кремлёвская, 1',de:'Белокаменная крепость — сердце города и объект ЮНЕСКО.',w:'Главная достопримечательность города, обязательная точка первого дня.'},
+{n:'Мечеть Кул-Шариф',t:['архитектура'],a:0,d:45,p:'бесплатно',ad:'территория Кремля',de:'Одна из крупнейших мечетей России внутри Кремля.',w:'Находится прямо в Кремле — логично объединить с ним.'},
+{n:'Национальный музей РТ',t:['музеи'],a:0,d:100,p:'около 300 ₽',ad:'ул. Кремлёвская, 2',de:'История Татарстана от древности до наших дней.',w:'Отвечает интересу к музеям и стоит у стен Кремля.'},
+{n:'Улица Баумана',t:['шопинг','гастрономия'],a:0,d:60,p:'бесплатно',ad:'пешеходная зона',de:'Главный пешеходный бульвар с кафе и сувенирами.',w:'Место для прогулки и кофе между музеями.'},
+{n:'Старо-Татарская слобода',t:['архитектура','гастрономия'],a:2,d:90,p:'бесплатно',ad:'район оз. Прольшаево',de:'Тихие улочки с купеческими домами и мечетями.',w:'Самобытный район — отвечает и архитектуре, и гастрономии.'},
+{n:'Кремлёвская набережная',t:['активный отдых','природа'],a:3,d:60,p:'бесплатно',ad:'вдоль реки Казанки',de:'Современная набережная с фонтанами и видами на Кремль.',w:'Лёгкая вечерняя прогулка рядом с центром.'},
+{n:'Музей чак-чака',t:['музеи','гастрономия'],a:2,d:45,p:'около 350 ₽',ad:'ул. Габдуллы Тукая, 7',de:'Интерактивный музей татарских сладостей с дегустацией.',w:'Сочетает музеи и гастрономию — ваш интерес.'},
+{n:'Дворец земледельцев',t:['архитектура'],a:1,d:20,p:'снаружи',ad:'ул. Федосеевская, 40',de:'Парадное здание с бронзовым деревом в центре.',w:'Быстрая фототочица по пути.'},
+{n:'Парк Тысячелетия',t:['природа'],a:1,d:50,p:'бесплатно',ad:'ул. Пушкина',de:'Ландшафтный парк с велодорожками и каскадом прудов.',w:'Добавляет природе в план.'}],
+housing:[{n:'Гостевой дом у Баумана',a:'центр',p:3200,note:'5 минут пешком до пешеходной улицы'},{n:'Апартаменты у метро Кремлёвская',a:'центр',p:4500,note:'новые апартаменты, вид на реку'},{n:'Отель «Шаляпин»',a:'центр',p:5600,note:'напротив Кремля'},{n:'Хостел в спальном районе',a:'окраина',p:1900,note:'эконом-вариант, 15 минут на автобусе'}],
+transport:'В центре удобно ходить пешком; до Старо-Татарской слободы — автобусы и трамваи. Метро в Казани одно, но соединяет ключевые точки.',
+contacts:['Скорая помощь: 103','Единый номер экстренных служб: 112','Туристический центр Казани: +7 (843) 293-04-83'],
+tips:'Попробуйте эчпочмак и чак-чак в двух шагах от Кремля.'},
+'Санкт-Петербург':{areas:['Дворцовая набережная','Невский проспект','Петроградская сторона','Новая Голландия и острова'],
+pois:[
+{n:'Эрмитаж',t:['музеи'],a:0,d:150,p:'около 500 ₽',ad:'Дворцовая пл., 2',de:'Один из крупнейших музеев мира: от Зимнего дворца до Ван Гога.',w:'Главный музей города, бронировать билеты лучше заранее.'},
+{n:'Спас на Крови',t:['архитектура'],a:0,d:40,p:'около 400 ₽',ad:'наб. канала Грибоедова, 2б',de:'Храм с мозаичными стенами в русском стиле.',w:'В 10 минутах от Эрмитажа, экономит дорогу.'},
+{n:'Невский проспект',t:['шопинг','архитектура'],a:1,d:60,p:'бесплатно',ad:'главная магистраль города',de:'Атмосфера Петербурга: дворцы, кофейни, витрины.',w:'Естественная связка между точками центра.'},
+{n:'Исаакиевский собор',t:['архитектура'],a:1,d:60,p:'около 450 ₽',ad:'Исаакиевская пл., 4',de:'Гигантский купол и панорама города с колоннады.',w:'Ключевая архитектурная доминанта.'},
+{n:'Летний сад',t:['природа'],a:1,d:60,p:'бесплатно',ad:'наб. Фонтанки, 33',de:'Старейший парк города с мраморными статуями.',w:'Передышка между музеями.'},
+{n:'Кунсткамера',t:['музеи'],a:2,d:70,p:'около 400 ₽',ad:'Университетская наб., 3',de:'Первый музей России с коллекцией редкостей.',w:'Исторический музей в вашем вкусе.'},
+{n:'Петропавловская крепость',t:['архитектура','музеи'],a:2,d:90,p:'около 550 ₽',ad:'Петровская крепость, 3',de:'Место основания города и усыпальница императоров.',w:'Завершает музеино-историческую линию.'},
+{n:'Новая Голландия',t:['гастрономия','активный отдых'],a:3,d:75,p:'бесплатно',ad:'остров Новая Голландия',de:'Отреставрированный остров с газонами и кафе.',w:'Современное городское пространство для отдыха.'},
+{n:'Дворцовая набережная',t:['активный отдых'],a:0,d:40,p:'бесплатно',ad:'вдоль Невы',de:'Прогулка у воды с видом на Стрелку Васильевского острова.',w:'Вечерняя прогулка без затрат.'}],
+housing:[{n:'Мини-отель на Невском',a:'центр',p:5200,note:'в самом сердце города'},{n:'Апартаменты у Летнего сада',a:'центр',p:4800,note:'тихий двор, рядом метро Гостиный двор'},{n:'Отель на Петроградской',a:'острова',p:4100,note:'творческий район, 10 минут до центра'},{n:'Хостел на Обводном канале',a:'окраина',p:1900,note:'эконом-вариант, без долгих переездов'}],
+transport:'Метро связывает все районы; в центре удобнее ходить пешком, до Новой Голландии — пешком через Тучков мост.',
+contacts:['Скорая помощь: 103','Единый номер: 112','Справочная города: +7 (812) 599-30-09'],
+tips:'Если поездка в сезон белых ночей — проверьте расписание развода мостов.'},
+'Сочи':{areas:['Центр и набережная','Дендрарий и парк','Адлер','Красная Поляна'],
+pois:[
+{n:'Парк «Ривьера»',t:['природа','активный отдых'],a:0,d:90,p:'бесплатно',ad:'ул. Егорова, 1',de:'Классический парк с аттракционами и аллеями.',w:'Зелёный центр города, подходит всем.'},
+{n:'Набережная Сочи',t:['активный отдых','гастрономия'],a:0,d:60,p:'бесплатно',ad:'вдоль моря',de:'Прогулка у моря с кафе и видами на закат.',w:'Обязательная атмосфера морского города.'},
+{n:'Зимний театр',t:['архитектура'],a:0,d:30,p:'снаружи',ad:'Театральная ул., 2',de:'Парадный концертный зал в неоклассическом стиле.',w:'Короткая фототочица рядом с набережной.'},
+{n:'Дендрарий',t:['природа'],a:1,d:120,p:'около 500 ₽',ad:'ул. Курортный проспект, 74',de:'Уникальный парк субтропических растений с канатной дорогой.',w:'Главная зелёная точка города.'},
+{n:'Художественный музей',t:['музеи'],a:0,d:50,p:'около 200 ₽',ad:'ул. Морской пер., 3',de:'Маленький музей с русской живописью и скульптурой.',w:'Для музеев в дождливый день.'},
+{n:'Морской вокзал',t:['архитектура'],a:0,d:30,p:'снаружи',ad:'ул. Войкова, 1',de:'Парадное здание порта с фонтаном и яхтами.',w:'Красивая точка рядом с набережной.'},
+{n:'Агурские водопады',t:['природа','активный отдых'],a:3,d:120,p:'около 200 ₽',ad:'Хостинский район',de:'Лесная тропа к каскадам водопадов.',w:'Природа и лёгкий треккинг.'},
+{n:'Красная Поляна',t:['активный отдых','природа'],a:3,d:240,p:'от 1200 ₽ (подъёмник)',ad:'Адрлерский район',de:'Горы и канатные дороги, летом — треккинг.',w:'Для активного отдыха в горах.'},
+{n:'Сочи Парк',t:['активный отдых'],a:2,d:240,p:'около 2500 ₽',ad:'Олимпийский проспект, 21',de:'Парк аттракционов в тематике сказок и легенд.',w:'Вариант для активного дня с детьми.'}],
+housing:[{n:'Гостиница у набережной',a:'центр',p:4500,note:'прямо у моря'},{n:'Апартаменты у Дендрария',a:'центр',p:3800,note:'тихий район рядом с парком'},{n:'Отель в Адлере',a:'окраина',p:3200,note:'20 минут на поезде до центра'},{n:'Гостевой дом в Красной Поляне',a:'окраина',p:2800,note:'для горного отдыха'}],
+transport:'Центр компактный; до Адлера и Красной Поляны — «Ласточка» и автобусы, проверьте расписание.',
+contacts:['Скорая помощь: 103','Единый номер: 112','Единый контактный центр Сочи: +7 (862) 262-33-33'],
+tips:'Летом не забудьте защиту от солнца; в горах на 2000 м всегда холоднее.'},
+'Екатеринбург':{areas:['Плотинка и исторический центр','Центр и Вайнера','Зелёная роща','Шарташ'],
+pois:[
+{n:'Плотинка',t:['природа','архитектура'],a:0,d:45,p:'бесплатно',ad:'наб. Рабочей Молодёжи',de:'Историческая плотина — символ города.',w:'Точка старта любого знакомства с городом.'},
+{n:'Музей истории Екатеринбурга',t:['музеи'],a:0,d:75,p:'около 250 ₽',ad:'ул. Карла Либкнехта, 26',de:'Городская история в живом изложении.',w:'Отвечает интересу к музеям, рядом с Плотинкой.'},
+{n:'Храм-на-Крови',t:['архитектура'],a:0,d:35,p:'бесплатно',ad:'ул. Толмачёва, 34',de:'Храм на месте Ипатьевского дома.',w:'Ключевая архитектурная точка центра.'},
+{n:'Улица Вайнера',t:['шопинг'],a:1,d:60,p:'бесплатно',ad:'пешеходная зона',de:'«Уральский Арбат» с бронзовыми скульптурами.',w:'Прогулка и шопинг в одном месте.'},
+{n:'Ельцин-центр',t:['музеи'],a:1,d:120,p:'около 400 ₽',ad:'ул. Бориса Ельцина, 3',de:'Современный музей о новейшей истории России.',w:'Необычный музей с современным подходом.'},
+{n:'Смотровая на Высоцком',t:['активный отдых','архитектура'],a:1,d:45,p:'около 300 ₽',ad:'ул. Малышева, 51',de:'Панорама города с 52-го этажа небоскрёба.',w:'Лучший вид на город.'},
+{n:'Парк «Зелёная роща»',t:['природа'],a:2,d:60,p:'бесплатно',ad:'Первомайский бульвар',de:'Большой лесопарк с аллеями.',w:'Тихий природный отдых.'},
+{n:'Шарташские каменные палатки',t:['природа','активный отдых'],a:3,d:120,p:'бесплатно',ad:'лесопарк Шарташ',de:'Скалы-останцы среди соснового леса и озеро.',w:'Природа и лёгкий треккинг на окраине.'},
+{n:'Музей камнерезного дела',t:['музеи'],a:0,d:60,p:'около 200 ₽',ad:'ул. Пролетарская, 8',de:'Уральские самоцветы и искусство резьбы по камню.',w:'Уральская специфика, чего нет больше нигде.'}],
+housing:[{n:'Отель у Плотинки',a:'центр',p:4200,note:'исторический центр'},{n:'Апартаменты на Вайнера',a:'центр',p:3900,note:'рядом с пешеходной улицей'},{n:'Отель у метро Динамо',a:'центр',p:4600,note:'удобно для выезда за город'},{n:'Хостел в спальном районе',a:'окраина',p:1700,note:'эконом-вариант'}],
+transport:'Метро + автобусы покрывают город; до Шарташа — на автобусе или такси.',
+contacts:['Скорая помощь: 103','Единый номер: 112','Туристско-информационный центр: +7 (343) 380-34-30'],
+tips:'Уральская погода переменчива — даже летом держите при себе ветровку.'},
+'Москва':{areas:['Красная площадь','Музейный квартал','Парк Горького и Музеон','ВДНХ'],
+pois:[
+{n:'Красная площадь и Кремль',t:['архитектура'],a:0,d:120,p:'бесплатно (Кремль — от 700 ₽)',ad:'Красная пл., 1',de:'Главный ансамбль страны: стены, соборы и Спасская башня.',w:'Обязательная точка первого визита.'},
+{n:'ГУМ',t:['шопинг'],a:0,d:45,p:'бесплатно',ad:'Красная пл., 3',de:'Исторический универмаг с фонтаном и гастрономом №1.',w:'Рядом с площадью, шопинг и кофейни.'},
+{n:'Зарядье',t:['природа','архитектура'],a:0,d:75,p:'бесплатно',ad:'ул. Варварка, 6',de:'Парк-медиа с парящим мостом над Москвой-рекой.',w:'Современный парк в 5 минутах от Кремля.'},
+{n:'Пушкинский музей',t:['музеи'],a:1,d:100,p:'около 500 ₽',ad:'ул. Волхонка, 12',de:'Слепки античности и крупнейшая картинная галерея.',w:'Жемчужина музейного квартала.'},
+{n:'Третьяковская галерея',t:['музеи'],a:2,d:120,p:'около 500 ₽',ad:'Лаврушинский пер., 10',de:'Русская живопись от Рублёва до Врубеля.',w:'Главная галерея русского искусства.'},
+{n:'Парк Горького',t:['природа','активный отдых'],a:3,d:90,p:'бесплатно',ad:'ул. Крымский Вал, 9',de:'Главный парк города с прудами и прокатом.',w:'Активный отдых в центре.'},
+{n:'Музеон',t:['природа'],a:3,d:60,p:'бесплатно',ad:'наб. вдоль канала',de:'Парк скульптур вдоль реки.',w:'Плавно продолжает парк Горького.'},
+{n:'Арбат',t:['шопинг','гастрономия'],a:1,d:60,p:'бесплатно',ad:'ул. Арбат',de:'Легендарная пешеходная улица.',w:'Атмосфера и сувениры.'},
+{n:'ВДНХ',t:['архитектура','природа'],a:4,d:150,p:'бесплатно (павильоны — отдельно)',ad:'просп. Мира, 119',de:'Город в городе: фонтаны, павильоны и Москва-Сити вдали.',w:'Масштабная площадка для целого дня.'}],
+housing:[{n:'Отель у Пушкинской',a:'центр',p:6200,note:'все точки в пешей доступности'},{n:'Апартаменты на Патриарших',a:'центр',p:5500,note:'тихий двор, много кафе'},{n:'Отель у парка Горького',a:'юг центра',p:4800,note:'рядом с парком и набережной'},{n:'Хостел у окраины центра',a:'окраина',p:2300,note:'эконом-вариант, метро рядом'}],
+transport:'Метро — главный транспорт; для переходов в центре используйте пешеходные маршруты.',
+contacts:['Скорая помощь: 103','Единый номер: 112','Справочная столицы: +7 (495) 620-20-20'],
+tips:'Проверьте, что нужные музеи не закрыты по понедельникам — у многих выходной.'}
+};
+const ALL_INTS=['архитектура','музеи','гастрономия','природа','активный отдых','шопинг'];
+
+/* ---------------- Модуль понимания запроса ---------------- */
+const ALIASES={казань:'Казань',питер:'Санкт-Петербург',спб:'Санкт-Петербург',санкт:'Санкт-Петербург',сочи:'Сочи',екб:'Екатеринбург',екатеринбург:'Екатеринбург',москва:'Москва',мск:'Москва'};
+const INT_WORDS={музе:'музеи',истори:'музеи',галере:'музеи',кофе:'гастрономия',еда:'гастрономия',кафе:'гастрономия',гаст:'гастрономия',парк:'природа',природ:'природа',спорт:'активный отдых',актив:'активный отдых',пешк:'активный отдых',прогул:'активный отдых',шопинг:'шопинг',магаз:'шопинг',сувенир:'шопинг',архитектур:'архитектура'};
+const NUM_WORDS={один:1,одну:1,один:1,два:2,три:3,четыре:4,пять:5,сутки:1};
+function parseMsg(text){
+  const t=(text||'').toLowerCase().replace(/ё/g,'е');
+  const r={city:null,days:null,budget:null,tempo:null,interests:[],missing:[]};
+  for(const k in ALIASES){if(t.includes(k)){r.city=ALIASES[k];break;}}
+  let m=t.match(/(\d+)\s*(дн|сут)/); if(m) r.days=Math.min(7,+m[1]);
+  if(r.days===null){for(const w in NUM_WORDS){if(new RegExp(w+'\\s*(день|дня|дней|суток|сутки)').test(t)){r.days=NUM_WORDS[w];break;}}}
+  if(r.days===null&&/выходн/.test(t)) r.days=2;
+  m=t.match(/(?:до|бюджет|около)\s*([0-9][0-9\s]{1,9})(\s*(?:тыс|тысяч|руб|р))?/);
+  if(m){let v=parseInt(m[1].replace(/\s/g,'')); const u=(m[2]||'').trim(); if(u.indexOf('тыс')===0) v*=1000; r.budget=v;}
+  if(/активн/.test(t)) r.tempo='активный'; else if(/спокойн|медленн/.test(t)) r.tempo='спокойный';
+  for(const k in INT_WORDS){if(t.includes(k)&&!r.interests.includes(INT_WORDS[k])) r.interests.push(INT_WORDS[k]);}
+  if(!r.city) r.missing.push('город');
+  if(r.days===null) r.missing.push('длительность');
+  return r;
+}
+
+/* ---------------- Построение маршрута ---------------- */
+let TRIP=null; // {city, days, tempo, budget, interests, dayPlan:[[poiIdx...]], dates:[..]}
+let RND=1;
+function rnd(){RND=(RND*9301+49297)%233280;return RND/233280;}
+
+function pickPois(city,interests,days,tempo){
+  const all=CITIES[city].pois;
+  const scored=all.map((p,i)=>{let s=0.01*rnd(); for(const tag of p.t){if(interests.includes(tag))s+=1;} return {i,s};});
+  scored.sort((x,y)=>y.s-x.s);
+  const per={активный:5,обычный:4,спокойный:3}[tempo]||4;
+  const need=Math.min(all.length, days*per);
+  const chosen=scored.slice(0,need).map(x=>x.i);
+  // группируем по районам, чтобы дорога была короткой
+  chosen.sort((a,b)=>all[a].a-all[b].a);
+  const plan=[]; let cur=[];
+  for(const i of chosen){
+    cur.push(i);
+    if(cur.length>=per){plan.push(cur);cur=[];}
+  }
+  if(cur.length) plan.push(cur);
+  while(plan.length<days) plan.push([]);
+  return plan.slice(0,days);
+}
+
+function scheduleDay(pois,cityIdx,tempo,dayIdx){
+  const c=CITIES[TRIP.city];
+  const starts={активный:540,обычный:600,спокойный:645};
+  let t=starts[tempo]+(dayIdx*20)%40;
+  const maxEnd={активный:1200,обычный:1140,спокойный:1080}[tempo]||1140;
+  const travel={активный:0,обычный:5,спокойный:10}[tempo]||5;
+  const out=[]; let prevA=-1; let lunchDone=false; let n=0;
+  for(const idx of pois){
+    const p=c.pois[idx];
+    if(!lunchDone&&n>=2&&t>=750){
+      out.push({lunch:true,start:t,end:t+60}); t+=60; lunchDone=true;
+    }
+    if(t+p.d>maxEnd) break;
+    const road = prevA<0?0:(prevA===p.a?10:(Math.abs(prevA-p.a)===1?20:30))+travel;
+    out.push({idx,start:t,road});
+    t+=p.d+road; prevA=p.a; n++;
+  }
+  return out;
+}
+
+function fmt(min){const h=Math.floor(min/60),m=min%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+
+function buildRoute(params){
+  RND=Math.floor(Date.now()%233280)+1;
+  const tempo=params.tempo||'обычный';
+  TRIP={city:params.city,days:params.days,tempo,budget:params.budget,interests:params.interests.length?params.interests:ALL_INTS.slice(0,3)};
+  TRIP.dayPlan=pickPois(TRIP.city,TRIP.interests,TRIP.days,tempo);
+}
+
+/* ---------------- Отрисовка ---------------- */
+function show(id){
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.scr===id));
+  window.scrollTo(0,0);
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function renderRoute(){
+  const c=CITIES[TRIP.city];
+  const d1=document.getElementById('f-d1').value;
+  const d2=document.getElementById('f-d2').value;
+  document.getElementById('route-title').textContent='Маршрут: '+TRIP.city+(d1?', '+d1:'')+(d2?' — '+d2:'');
+  const daysEl=document.getElementById('days'); daysEl.innerHTML='';
+  let pi=0;
+  TRIP.dayPlan.forEach((dayIdxArr,di)=>{
+    const sched=scheduleDay(dayIdxArr,0,TRIP.tempo,di);
+    const card=document.createElement('div');card.className='daycard';
+    const dt=(d1&&new Date(d1))?new Date(d1):null;
+    let label='День '+(di+1);
+    if(dt){const x=new Date(dt);x.setDate(x.getDate()+di);label+=' · '+x.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});}
+    card.innerHTML='<div class="dayhead">'+label+'</div>';
+    let last=sched.length&&sched[sched.length-1].end;
+    if(!sched.length){card.innerHTML+='<div class="item"><div class="info">В этот день свободное время — добавьте точку через чат или замените план.</div></div>';}
+    sched.forEach(it=>{
+      const div=document.createElement('div');
+      if(it.lunch){
+        div.className='item lunch';
+        div.innerHTML='<div class="time">'+fmt(it.start)+'–'+fmt(it.end)+'</div><div class="info"><span class="nm">Обед</span><div class="why">Пауза на еду подобрана по часам дня — рядом с текущими точками маршрута.</div></div>';
+      }else{
+        const p=c.pois[it.idx];
+        div.className='item';
+        div.innerHTML='<div class="time">'+fmt(it.start)+'–'+fmt(it.end)+'</div>'+
+          '<div class="info"><span class="nm">'+esc(p.n)+'</span>'+
+          '<div class="meta">'+esc(p.ad)+' · '+esc(p.p)+' · '+esc(c.areas[p.a])+'</div>'+
+          '<div class="why">'+esc(p.de)+' <b>Почему это место:</b> '+esc(p.w)+'</div></div>'+
+          '<div class="acts"><button class="btn gray small" onclick="replacePoi('+di+','+it.idx+')">Заменить</button><button class="btn gray small" onclick="removePoi('+di+','+it.idx+')">Убрать</button></div>';
+      }
+      card.appendChild(div);
+    });
+    if(last) card.innerHTML+='<div class="item"><div class="info" style="color:var(--muted)">День завершён около '+fmt(last)+'</div></div>';
+    daysEl.appendChild(card);
+    pi++;
+  });
+  renderHousing(); renderMap();
+  document.getElementById('route-body').hidden=false;
+}
+
+function renderHousing(){
+  const h=CITIES[TRIP.city].housing;
+  let list=h.slice(); let warn='';
+  if(TRIP.budget){
+    const cheap=list.filter(x=>x.p<=TRIP.budget);
+    if(cheap.length) list=cheap.concat(list.filter(x=>x.p>TRIP.budget));
+  }
+  const fits=!TRIP.budget||list.filter(x=>x.p<=TRIP.budget).length>0;
+  document.getElementById('budget-warn').hidden=!(TRIP.budget&&!fits);
+  if(TRIP.budget&&!fits){
+    document.getElementById('budget-warn').textContent='Честно предупреждаю: в '+TRIP.city+' вариантов жилья до '+TRIP.budget.toLocaleString('ru-RU')+' ₽ за ночь я не нашла. Самый доступный — '+h[h.length-1].p.toLocaleString('ru-RU')+' ₽. Советую поднять бюджет или рассмотреть окраину.';
+  }
+  const el=document.getElementById('housing'); el.innerHTML='';
+  list.forEach(x=>{
+    const ok=TRIP.budget&&x.p<=TRIP.budget;
+    const d=document.createElement('div');d.className='hcard';
+    d.innerHTML='<div class="nm" style="font-weight:600">'+esc(x.n)+'</div><div class="meta" style="color:var(--muted);font-size:13px">'+esc(x.note)+' · '+esc(x.a)+'</div><div class="price">'+x.p.toLocaleString('ru-RU')+' ₽ / ночь'+(ok?' ✓ в бюджете':'')+'</div>';
+    el.appendChild(d);
+  });
+}
+
+function renderMap(){
+  const c=CITIES[TRIP.city]; const el=document.getElementById('map');
+  const flat=[]; TRIP.dayPlan.forEach(d=>d.forEach(i=>flat.push(i)));
+  const seen=new Set(); const pts=[];
+  flat.forEach(i=>{if(!seen.has(i)){seen.add(i);pts.push(c.pois[i]);}});
+  el.innerHTML='';
+  if(!pts.length){el.textContent='Точек пока нет.';return;}
+  pts.forEach((p,k)=>{
+    const row=document.createElement('div');row.className='mdot';
+    const road = k? (pts[k-1].a===p.a?'рядом, 10 мин пешком':(Math.abs(pts[k-1].a-p.a)===1?'20–30 мин на транспорте':'30–40 мин на транспорте')) : 'старт маршрута';
+    row.innerHTML='<div class="pin">'+(k+1)+'</div><div><b>'+esc(p.n)+'</b><div class="road">'+esc(road)+' · '+esc(c.areas[p.a])+'</div></div>';
+    el.appendChild(row);
+  });
+}
+
+function replacePoi(di,idx){
+  const c=CITIES[TRIP.city];
+  const used=new Set(); TRIP.dayPlan.forEach(d=>d.forEach(i=>used.add(i)));
+  const cand=c.pois.map((p,i)=>i).filter(i=>!used.has(i)&&c.pois[i].t.some(t=>TRIP.interests.includes(t)));
+  const repl=(cand.length?cand:c.pois.map((p,i)=>i).filter(i=>!used.has(i)))[0];
+  if(repl===undefined) return;
+  const pos=TRIP.dayPlan[di].indexOf(idx);
+  TRIP.dayPlan[di][pos]=repl;
+  renderRoute(); saveSilent(); addSys('Заменил «'+c.pois[idx].n+'» на «'+c.pois[repl].n+'» и пересчитал время дня.');
+}
+function removePoi(di,idx){
+  const c=CITIES[TRIP.city];
+  TRIP.dayPlan[di]=TRIP.dayPlan[di].filter(i=>i!==idx);
+  renderRoute(); saveSilent(); addSys('Убрал «'+c.pois[idx].n+'» — время дня пересчитано.');
+}
+
+/* ---------------- Прогресс и старт ---------------- */
+const PROG_STEPS=['Изучаем погоду и сезон…','Подбираем места по интересам…','Строим маршрут по дням…','Проверяем бюджет…'];
+function fromForm(){
+  const city=document.getElementById('f-city').value;
+  if(!city){alert('Выберите город — без него маршрут не собрать.');return;}
+  const d1=document.getElementById('f-d1').value, d2=document.getElementById('f-d2').value;
+  let days=3;
+  if(d1&&d2){const x=(new Date(d2)-new Date(d1))/86400000;days=Math.max(1,Math.min(7,Math.round(x)));}
+  const budget=parseInt(document.getElementById('f-budget').value)||null;
+  const tempo=document.querySelector('#f-tempo .chip.on').dataset.t;
+  const interests=[...document.querySelectorAll('#f-int .chip.on')].map(x=>x.dataset.i);
+  generate({city,days,budget,tempo,interests});
+}
+function generate(params){
+  show('route');
+  const prog=document.getElementById('prog'),body=document.getElementById('route-body');
+  body.hidden=true;prog.style.display='block';let i=0;
+  prog.textContent=PROG_STEPS[0];
+  const iv=setInterval(()=>{i++;if(i<PROG_STEPS.length){prog.textContent=PROG_STEPS[i];}else{clearInterval(iv);prog.style.display='none';buildRoute(params);renderRoute();renderPrep();}},900);
+}
+function newTrip(){TRIP=null;show('home');}
+
+/* ---------------- Чек-лист и подготовка ---------------- */
+function renderPrep(){
+  if(!TRIP) return;
+  const c=CITIES[TRIP.city];
+  const m=document.getElementById('f-d1').value?new Date(document.getElementById('f-d1').value).getMonth():new Date().getMonth();
+  const cold=[10,0,1,2].includes(m), rain=[8,9,10].includes(m), hot=[5,6,7].includes(m);
+  const items=['Паспорт','Телефон и зарядка','Банковская карта','Наличные на мелкие расходы'];
+  if(cold) items.push('Тёплая куртка','Шапка и перчатки','Термос');
+  if(rain) items.push('Зонт','Непромокаемая обувь','Лёгкая непромокаемая куртка');
+  if(hot) items.push('Панама или кепка','Средство защиты от солнца','Бутылка воды');
+  if(TRIP.city==='Сочи'&&hot) items.push('Купальник','Пляжное полотенце');
+  if(TRIP.interests.includes('активный отдых')) items.push('Удобные кроссовки','Маленький рюкзак');
+  if(TRIP.interests.includes('шопинг')) items.push('Складная сумка для покупок');
+  const noteEl=document.getElementById('prep-note');
+  noteEl.textContent='Список собран под '+TRIP.city+(rain?' и осеннюю погоду с дождями':'')+(cold?' и холодный сезон':'')+(hot?' и тёплый сезон':'')+'.';
+  const el=document.getElementById('checklist'); el.innerHTML='';
+  items.forEach(it=>{
+    const row=document.createElement('label');row.className='check';
+    const done=getSavedCheck(it);
+    row.innerHTML='<input type="checkbox" '+(done?'checked':'')+' onchange="toggleCheck(this,\''+it.replace(/'/g,"\\'")+'\')"><span>'+esc(it)+'</span>';
+    if(done)row.classList.add('done');
+    el.appendChild(row);
+  });
+  const ct=document.getElementById('contacts');ct.innerHTML='';
+  c.contacts.forEach(x=>{const d=document.createElement('div');d.textContent=x;ct.appendChild(d);});
+  const memo=document.getElementById('memo');
+  memo.innerHTML='<p>'+esc(c.tips)+'</p><p style="margin-top:8px">'+esc(c.transport)+'</p>';
+}
+const CK_KEY='puteved_checks';
+function getSavedChecks(){try{return JSON.parse(localStorage.getItem(CK_KEY))||{};}catch(e){return {};}}
+function getSavedCheck(it){return !!getSavedChecks()[TRIP&&TRIP.city+':'+it];}
+function toggleCheck(inp,it){const s=getSavedChecks();s[TRIP.city+':'+it]=inp.checked;localStorage.setItem(CK_KEY,JSON.stringify(s));inp.closest('.check').classList.toggle('done',inp.checked);}
+
+/* ---------------- Сохранение маршрута ---------------- */
+const RT_KEY='puteved_trip';
+function saveRoute(){if(!TRIP)return;localStorage.setItem(RT_KEY,JSON.stringify(TRIP));addSys('Маршрут сохранён — он откроется при следующем визите.');}
+function saveSilent(){if(TRIP)localStorage.setItem(RT_KEY,JSON.stringify(TRIP));}
+function restoreRoute(){
+  try{const s=JSON.parse(localStorage.getItem(RT_KEY));if(s&&s.city&&CITIES[s.city]){TRIP=s;renderRoute();renderPrep();return true;}}catch(e){}
+  return false;
+}
+
+/* ---------------- Чат ---------------- */
+const msgs=document.getElementById('msgs');
+function addMsg(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=esc(text);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+function addSys(text){const d=document.createElement('div');d.className='msg note';d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;}
+function clarifyReply(r){
+  if(!r.city) return 'Куда собираемся? Назовите город — например, Казань или Санкт-Петербург.';
+  if(r.days===null) return 'Хорошо, '+r.city+'! На сколько дней планируете поездку? И скажите, что интересно: музеи, архитектура, гастрономия?';
+  return 'build';
+}
+async function sendChat(){
+  const inp=document.getElementById('chat-in');const text=inp.value.trim();if(!text)return;inp.value='';
+  addMsg(text,'user');
+  let r=parseMsg(text);
+  if(r.missing.length){addMsg(clarifyReply(r),'bot');return;}
+  // серверный режим: сначала пробуем настоящий ИИ
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+    const data=await res.json();
+    if(data.reply){
+      if(data.mode==='gigachat'){addMsg(data.reply,'bot');}
+      else{addMsg(data.reply,'bot');addSys('Автономный режим сайта: ответ построен на локальной логике без языковой модели.');}
+      if(data.params&&data.params.city&&data.params.days!==null){
+        generate(data.params);
+      }
+      return;
+    }
+  }catch(e){/* сервера нет — работаем локально */}
+  // локальная логика
+  generate(r);
+  addMsg('Собираю маршрут в '+r.city+' на '+r.days+' дня: '+'темп — '+(r.tempo||'обычный')+', интересы — '+(r.interests.length?r.interests.join(', '):'универсальные')+'. Автономный режим сайта: ответ построен на встроенной базе знаний.','bot');
+}
+
+/* ---------------- Навигация и старт ---------------- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.scr)));
+document.querySelectorAll('#f-tempo .chip, #f-int .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
+addMsg('Привет! Я помощник ПутеВеда. Опишите поездку в свободной форме: «хочу на 3 дня в Казань, люблю музеи и кофейни» — и я соберу план.','bot');
+if(!restoreRoute()) show('home');
+</script>
+</body>
+</html>

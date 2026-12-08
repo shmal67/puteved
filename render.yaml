@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: puteved
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app
+    envVars:
+      - key: GIGACHAT_KEY
+        sync: false
