@@ -275,15 +275,15 @@ function scheduleDay(pois,cityIdx,tempo,dayIdx){
   const starts={активный:540,обычный:600,спокойный:645};
   let t=starts[tempo]+(dayIdx*20)%40;
   const maxEnd={активный:1200,обычный:1140,спокойный:1080}[tempo]||1140;
-  const travel={активный:0,обычный:5,спокойный:10}[tempo]||5;
+  const travel={активный:10,обычный:15,спокойный:25}[tempo]||15;
   const out=[]; let prevA=-1; let lunchDone=false; let n=0;
   for(const idx of pois){
     const p=c.pois[idx];
-    if(!lunchDone&&n>=2&&t>=750){
+    if(!lunchDone&&n>=2&&t>=780){
       out.push({lunch:true,start:t,end:t+60}); t+=60; lunchDone=true;
     }
     if(t+p.d>maxEnd) break;
-    const road = prevA<0?0:(prevA===p.a?10:(Math.abs(prevA-p.a)===1?20:30))+travel;
+    const road = prevA<0?0:(prevA===p.a?25:(Math.abs(prevA-p.a)===1?35:45))+travel;
    out.push({idx,start:t,end:t+p.d,road});
     t+=p.d+road; prevA=p.a; n++;
   }
